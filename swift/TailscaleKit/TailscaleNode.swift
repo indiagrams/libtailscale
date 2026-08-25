@@ -1,6 +1,8 @@
 // Copyright (c) Tailscale Inc & AUTHORS
 // SPDX-License-Identifier: BSD-3-Clause
 
+import Foundation
+
 public let kDefaultControlURL = "https://controlplane.tailscale.com"
 
 
@@ -66,6 +68,7 @@ public actor TailscaleNode {
             throw TailscaleError.badInterfaceHandle
         }
         
+        NSLog("[TailscaleKit] init: tailscale_new returned sd=%d", tailscale)
         logger?.log("Tailscale starting: \(tailscale)")
 
         if let fd = logger?.logFileHandle {
@@ -81,7 +84,9 @@ public actor TailscaleNode {
         tailscale_set_control_url(tailscale, config.controlURL)
         tailscale_set_ephemeral(tailscale, config.ephemeral ? 1 : 0)
 
+        NSLog("[TailscaleKit] init: calling tailscale_start sd=%d", tailscale)
         let res = tailscale_start(tailscale)
+        NSLog("[TailscaleKit] init: tailscale_start sd=%d returned res=%d", tailscale, res)
 
         guard res == 0 else {
             throw TailscaleError.fromPosixErrCode(res, tailscale.getErrorMessage())
@@ -92,6 +97,7 @@ public actor TailscaleNode {
 
     deinit {
         if let tailscale {
+            NSLog("[TailscaleKit] deinit: calling tailscale_close sd=%d", tailscale)
             tailscale_close(tailscale)
         }
     }
@@ -106,6 +112,7 @@ public actor TailscaleNode {
             throw TailscaleError.badInterfaceHandle
         }
 
+        NSLog("[TailscaleKit] close(): calling tailscale_close sd=%d", tailscale)
         logger?.log("Closing Tailscale: \(tailscale)")
         let res = tailscale_close(tailscale)
 
@@ -126,7 +133,9 @@ public actor TailscaleNode {
         }
 
         logger?.log("Bringing Tailscale up :\(tailscale)")
+        NSLog("[TailscaleKit] up(): calling tailscale_up sd=%d", tailscale)
         let res = tailscale_up(tailscale)
+        NSLog("[TailscaleKit] up(): tailscale_up sd=%d returned res=%d", tailscale, res)
 
         guard res == 0 else {
             throw TailscaleError.fromPosixErrCode(res, tailscale.getErrorMessage())
